@@ -55,8 +55,11 @@
         const wantText = $('exportOcrPage').checked;
         const allText = items.map(it => it.text).filter(Boolean).join('\n\n');
         if (wantText && allText) await PDFOps.appendTextPages(pdf, allText);
-        if (wantPassword) await PDFOps.encryptPdf(pdf, pass);
         blob = await PDFOps.savePdf(pdf);
+        if (wantPassword) {
+          // تشفير AES-256 عبر qpdf-wasm، ولو فشل يرجع تلقائيًا لـpdf-lib
+          blob = await PDFOps.encryptFile(blob, pass);
+        }
         fileName = safeName(nameInput, 'pdf');
       } else if (exportType === 'docx') {
         setOverlayProgress(0.92, 'جاري بناء ملف Word...');
