@@ -48,6 +48,42 @@
 
     host.innerHTML = '';
 
+    // تنبيه الأمان: التخزين على أصل مشترك + دعوة للقفل
+    if (window.VaultLock) {
+      const st = await VaultLock.status();
+      const note = document.createElement('div');
+      note.className = 'security-note';
+      const txt = document.createElement('div');
+      txt.className = 'sn-text';
+      txt.innerHTML = st.enabled
+        ? '<b>المكتبة مقفولة بكلمة سر.</b> مستنداتك متشفّرة على الجهاز (AES-256-GCM). التطبيق على أصل استضافة مشترك مع مشاريع تانية، والقفل بيمنع أي صفحة تانية تقرا محتواك. لو نسيت كلمة السر، المستندات مش هتفتح تاني.'
+        : '<b>تنبيه:</b> التطبيق على أصل استضافة مشترك (نفس الدومين بتاع مشاريع تانية)، وأي صفحة على نفس الدومين تقدر تقرا تخزين المتصفح. اقفل مكتبتك بكلمة سر عشان مستنداتك تتخزن مشفّرة. لو نسيت كلمة السر، المستندات مش هتفتح تاني.';
+      const act = document.createElement('button');
+      act.className = 'btn-xs primary';
+      if (st.enabled) {
+        act.textContent = st.unlocked ? 'القفل مفعّل' : 'افتح المكتبة';
+        act.addEventListener('click', async () => {
+          if (st.unlocked) { toast('المكتبة مفتوحة'); return; }
+          const r = await VaultLock.askPassphrase('unlock');
+          if (r.ok) renderDocs();
+        });
+      } else {
+        act.textContent = 'اقفل المكتبة';
+        act.addEventListener('click', async () => {
+          const r = await VaultLock.askPassphrase('setup');
+          if (!r.ok) return;
+          const all = await DB.allDocs();
+          let n = 0;
+          for (const d of all) { if (!d.locked) { await DB.saveDoc(await VaultLock.sealDoc(d)); n++; } }
+          toast('اتقفلت المكتبة وتشفّر ' + n + ' مستند');
+          renderDocs();
+        });
+      }
+      note.appendChild(txt);
+      note.appendChild(act);
+      host.appendChild(note);
+    }
+
     // شريط البحث
     const searchWrap = document.createElement('div');
     searchWrap.className = 'lib-search';
@@ -543,6 +579,49 @@
     });
   }
 
+  // عرض اقتراح قفل المكتبة بعد أول حفظ (مرة واحدة)
+  async function suggestLock() {
+    if (!window.VaultLock) return;
+    try {
+      const done = await DB.getMeta('lockSuggested');
+      if (done) return;
+      const st = await VaultLock.status();
+      if (st.enabled) return;
+      await DB.setMeta('lockSuggested', true);
+      const wrap = document.createElement('div');
+      wrap.className = 'overlay';
+      wrap.style.zIndex = 125;
+      const box = document.createElement('div');
+      box.className = 'overlay-box';
+      box.style.textAlign = 'right';
+      box.innerHTML = '<div style="font-weight:800;font-size:16px;color:#0a1622">مستندك اتحفظ على الجهاز</div>' +
+        '<div class="hint" style="text-align:right">التطبيق مستضاف على دومين مشترك مع مشاريع تانية، وأي صفحة عليه تقدر تقرا تخزين المتصفح. تحب نقفل المكتبة بكلمة سر، فتتخزن مستنداتك مشفّرة؟<br><b>لو نسيت كلمة السر، المستندات مش هتفتح تاني.</b></div>';
+      const row = document.createElement('div');
+      row.className = 'row-2';
+      const yes = document.createElement('button');
+      yes.className = 'btn-sm primary';
+      yes.textContent = 'اقفل بكلمة سر';
+      const no = document.createElement('button');
+      no.className = 'btn-sm';
+      no.textContent = 'بعدين';
+      row.appendChild(yes);
+      row.appendChild(no);
+      box.appendChild(row);
+      wrap.appendChild(box);
+      document.body.appendChild(wrap);
+      no.addEventListener('click', () => wrap.remove());
+      yes.addEventListener('click', async () => {
+        wrap.remove();
+        const r = await VaultLock.askPassphrase('setup');
+        if (!r.ok) return;
+        const all = await DB.allDocs();
+        let n = 0;
+        for (const d of all) { if (!d.locked) { await DB.saveDoc(await VaultLock.sealDoc(d)); n++; } }
+        toast('اتقفلت المكتبة وتشفّر ' + n + ' مستند');
+      });
+    } catch (e) { /* تجاهل */ }
+  }
+
   function init() {
     initDragDrop();
     initShortcuts();
@@ -551,6 +630,7 @@
     App.exportBackup = exportBackup;
     App.importBackup = importBackup;
     App.openOrganizer = openOrganizer;
+    App.suggestLock = suggestLock;
     state.libSelected = {};
     // زر الطباعة وتنظيم الصفحات في شاشة الصفحات
     const pagesFoot = document.querySelector('#screen-pages .pages-foot');

@@ -307,6 +307,7 @@
       if (!state.doc || !state.doc.pages.length) App.newDoc();
       App.addPage(page);
       await App.updateThumb(page);
+      if (App.suggestLock && state.doc.pages.length === 1) App.suggestLock();
       state.cropQueue.shift();
       state.crop = null;
       if (state.cropQueue.length) {

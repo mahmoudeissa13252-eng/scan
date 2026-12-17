@@ -144,3 +144,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
+
+/* تنبيه الأمان في ملفاتي */
+.security-note {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: #fff8e6; border: 1px solid #f3e0a8; color: #6b5313;
+  border-radius: 14px; padding: 12px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.8;
+}
+.security-note .sn-text { flex: 1; }
+.security-note b { color: #4a3a08; }
