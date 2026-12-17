@@ -319,11 +319,61 @@
   }
 
   async function encryptFile(blob, password) {
+    // الأولوية: qpdf-wasm بتشفير AES-256 (R=6)، ولو فشل نرجع لـpdf-lib
+    try {
+      const out = await encryptWithQpdf(blob, password);
+      if (out) return out;
+    } catch (e) {
+      console.warn('qpdf AES-256 failed, falling back', e);
+    }
     const { PDFDocument } = lib();
     const bytes = await bytesFromBlob(blob);
     const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
     await encryptPdf(pdf, password);
     return savePdf(pdf);
+  }
+
+  // ===== qpdf-wasm: تشفير AES-256 =====
+  let qpdfPromise = null;
+
+  function loadScriptTag(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('تعذر تحميل ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadQpdf() {
+    if (qpdfPromise) return qpdfPromise;
+    qpdfPromise = (async () => {
+      if (!window.Module) await loadScriptTag('vendor/qpdf.js');
+      const wasmUrl = new URL('vendor/qpdf.wasm', location.href).href;
+      const mod = await window.Module({ locateFile: () => wasmUrl, noInitialRun: true });
+      if (!mod || !mod.FS) throw new Error('qpdf غير جاهز');
+      return mod;
+    })();
+    return qpdfPromise;
+  }
+
+  async function encryptWithQpdf(blob, password) {
+    const mod = await loadQpdf();
+    const bytes = await bytesFromBlob(blob);
+    const inName = '/satr-in-' + Date.now() + '.pdf';
+    const outName = '/satr-out-' + Date.now() + '.pdf';
+    mod.FS.writeFile(inName, bytes);
+    try {
+      mod.callMain([inName, '--encrypt', password, password, '256', '--', outName]);
+      const out = mod.FS.readFile(outName);
+      if (!out || !out.length) throw new Error('ملف ناتج فارغ');
+      return new Blob([out], { type: 'application/pdf' });
+    } finally {
+      try { mod.FS.unlink(inName); } catch (e) { /* تجاهل */ }
+      try { mod.FS.unlink(outName); } catch (e) { /* تجاهل */ }
+    }
   }
 
   // ===== تحويل PDF إلى صور (لاستيراد PDF كمستند) =====
@@ -447,6 +497,8 @@
     makeDocx,
     zipFiles,
     imageDims,
-    bytesFromBlob
+    bytesFromBlob,
+    loadQpdf,
+    encryptWithQpdf
   };
 })();

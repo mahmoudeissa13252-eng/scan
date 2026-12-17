@@ -660,13 +660,13 @@
       b.className = 'tool-card';
       b.id = 'toolOrganizer';
       b.dataset.tool = 'organizer';
-      b.innerHTML = '<span class="tool-ico">🗂️</span><span class="tool-name">تنظيم الصفحات</span><span class="tool-desc">اجمع صفحات مختارة من ملفات مختلفة في مستند واحد</span>';
+      b.innerHTML = '<span class="tool-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h6l2 2h10v10H3z"/><path d="M3 7V5h6l2 2"/></svg></span><span class="tool-name">تنظيم الصفحات</span><span class="tool-desc">اجمع صفحات مختارة من ملفات مختلفة في مستند واحد</span>';
       b.addEventListener('click', openOrganizer);
       homeTools.appendChild(b);
       const p = document.createElement('button');
       p.className = 'tool-card';
       p.id = 'toolPrint';
-      p.innerHTML = '<span class="tool-ico">🖨️</span><span class="tool-name">طباعة</span><span class="tool-desc">اطبع مستند أو عدة مستندات A4 في مرة واحدة</span>';
+      p.innerHTML = '<span class="tool-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg></span><span class="tool-name">طباعة</span><span class="tool-desc">اطبع مستند أو عدة مستندات A4 في مرة واحدة</span>';
       p.addEventListener('click', () => {
         go('docs');
         toast('اختار المستندات من مكتبتك واضغط "اطبع المختار"');

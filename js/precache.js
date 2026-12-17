@@ -38,6 +38,8 @@
     ['vendor/tessdata/ara.traineddata.gz', 1673749],
     ['vendor/tessdata/eng.traineddata.gz', 1976309],
     ['vendor/pdf-lib.min.js', 642548],
+    ['vendor/qpdf.js', 43376],
+    ['vendor/qpdf.wasm', 1334286],
     ['vendor/fontkit.umd.min.js', 758440],
     ['vendor/fonts/NotoSansArabic-Regular.ttf', 244072],
     ['vendor/pdf.min.js', 320004],
