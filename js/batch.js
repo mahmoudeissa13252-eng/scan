@@ -54,12 +54,28 @@
     if (note) box.querySelector('#batchNote').textContent = note;
   }
 
-  function finish(title, note) {
+  function finish(title, note, actions) {
     const box = ui();
     box.querySelector('#batchTitle').textContent = title;
     box.querySelector('#batchNote').textContent = note || '';
     box.querySelector('#batchStop').classList.add('hidden');
     box.querySelector('#batchClose').classList.remove('hidden');
+    const old = box.querySelector('#batchActions');
+    if (old) old.remove();
+    if (actions && actions.length) {
+      const row = document.createElement('div');
+      row.id = 'batchActions';
+      row.className = 'row-2';
+      row.style.width = '100%';
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-sm' + (a.primary ? ' primary' : '');
+        btn.textContent = a.label;
+        btn.addEventListener('click', a.onClick);
+        row.appendChild(btn);
+      });
+      box.querySelector('.overlay-box').insertBefore(row, box.querySelector('#batchClose').parentElement);
+    }
   }
 
   const sleep = ms => new Promise(r => setTimeout(r, ms || 0));
@@ -152,11 +168,16 @@
       printed = false;
     }
     if (window.__batchPrintHook) window.__batchPrintHook({ pages: result.pages, failed: result.failed, printed });
+    const actions = [
+      { label: 'افتح الملف للطباعة', primary: true, onClick: () => { window.open(url, '_blank'); } },
+      { label: 'حفظ الملف', onClick: () => App.downloadBlob(result.blob, 'print-' + result.pages + '.pdf') }
+    ];
     finish(
-      printed ? 'تم إرسال ' + result.pages + ' صفحة للطباعة' : 'الملف جاهز بس الطباعة التلقائية اتقفلت',
+      printed ? 'تم إرسال ' + result.pages + ' صفحة للطباعة' : 'الملف جاهز للطباعة',
       (result.stopped ? 'تم الإيقاف بعد ' + result.pages + ' صفحة. ' : '') +
       (result.failed.length ? result.failed.length + ' ملف فشل واتخطى. ' : '') +
-      (printed ? '' : 'اضغط «تم» وبعدها افتح الملف واطبعه.')
+      (printed ? 'لو نافذة الطباعة مظهرتش، اضغط «افتح الملف للطباعة».' : 'اضغط «افتح الملف للطباعة» واطبعه من العارض.'),
+      actions
     );
     setTimeout(() => {
       try { URL.revokeObjectURL(url); iframe.remove(); } catch (e) { /* تجاهل */ }
