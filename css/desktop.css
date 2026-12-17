@@ -1,0 +1,74 @@
+/* ===== إضافات: المكتبة، الطباعة، سطح المكتب، والسحب والإفلات ===== */
+
+.lib-search { margin-bottom: 10px; }
+.lib-search .input { margin: 0; }
+.lib-chips { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 10px; }
+.chip {
+  flex: none; border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+  border-radius: 99px; padding: 7px 13px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.chip.dashed { border-style: dashed; color: var(--ink-3); }
+.lib-bar { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; flex-wrap: wrap; }
+.lib-selinfo { font-size: 12px; color: var(--brand); font-weight: 700; }
+.lib-check { width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
+.org-card { cursor: pointer; border: 2px solid transparent; }
+.org-card.selected { border-color: var(--brand-2); box-shadow: 0 0 0 2px rgba(0,184,169,.18); }
+.drop-hint {
+  position: fixed; inset: 0; z-index: 120; background: rgba(11,18,32,.72); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+  border: 4px dashed #6ee7d7; pointer-events: none;
+}
+
+/* ===== طباعة A4 ===== */
+#printArea { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  body.printing > *:not(#printArea) { display: none !important; }
+  body.printing #printArea { display: block !important; }
+  #printArea .print-page {
+    display: block; width: 100%; height: auto;
+    page-break-after: always; break-after: page;
+    margin: 0; padding: 0;
+  }
+  #printArea .print-page:last-child { page-break-after: auto; break-after: auto; }
+}
+
+/* ===== سطح المكتب ===== */
+@media (min-width: 900px) {
+  :root { --tab-w: 96px; }
+  .topbar { padding-right: calc(var(--tab-w) + 12px); }
+  .main {
+    margin-right: var(--tab-w);
+    max-width: 1180px;
+    padding: 20px 24px 40px;
+  }
+  .tabbar {
+    top: 0; bottom: 0; right: 0; left: auto; width: var(--tab-w);
+    flex-direction: column; justify-content: flex-start;
+    border-top: 0; border-left: 1px solid var(--line);
+    padding-top: 74px; box-shadow: none;
+  }
+  .tab { height: 74px; font-size: 12px; }
+  .tab svg { width: 24px; height: 24px; }
+  .toast { bottom: 26px; right: calc(var(--tab-w) + 24px); transform: none; }
+
+  .home-hero { padding: 26px; }
+  .hero-title { font-size: 26px; }
+  .grid-2 { grid-template-columns: repeat(4, 1fr); }
+  .pages-grid { grid-template-columns: repeat(4, 1fr); }
+  .row-2 { grid-template-columns: repeat(2, 1fr); max-width: 520px; }
+  .editor-stage { height: 62vh; }
+  .crop-stage { height: 66vh; }
+  .filters-row { justify-content: center; }
+  .editor-actions { max-width: 720px; margin: 0 auto; }
+  .ocr-panel { max-width: 720px; margin: 14px auto 0; }
+  .card { max-width: 720px; }
+  .primary-big { max-width: 520px; }
+  .offline-card { max-width: 720px; }
+  .tools-panel { max-width: 720px; }
+  .docs-list { max-width: 860px; }
+  .screen-export .card, #screen-export .card { margin-right: 0; }
+  .lib-chips { overflow-x: visible; flex-wrap: wrap; }
+}
