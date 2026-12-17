@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#08111f">
+<meta name="description" content="ماسح النجوم: تطبيق مسح مستندات وتحويلها PDF يعمل بدون إنترنت. قص تلقائي وتصحيح ميل، فلاتر، OCR عربي وإنجليزي، PDF قابل للبحث، Word، توقيع، دمج وتقسيم وضغط وتشفير AES-256، وطباعة مئات الملفات بضغطة واحدة.">
+<meta property="og:title" content="ماسح النجوم | مسح مستندات و PDF">
+<meta property="og:description" content="مسح مستندات و PDF يعمل بالكامل على جهازك بدون إنترنت، بلا حساب وبلا علامة مائية.">
+<meta property="og:type" content="website">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="سَطْر">
-<title>سَطْر | مسح مستندات و PDF</title>
+<meta name="apple-mobile-web-app-title" content="ماسح النجوم">
+<title>ماسح النجوم | مسح مستندات و PDF</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -23,7 +27,7 @@
   <div class="boot-logo">
     <img src="icons/icon-192.png" alt="">
   </div>
-  <div class="boot-title">سَطْر</div>
+  <div class="boot-title">ماسح النجوم</div>
   <div class="boot-sub">مسح مستندات و PDF، يعمل بالكامل على جهازك</div>
   <div class="boot-bar"><div id="bootBar" class="boot-bar-fill"></div></div>
   <div id="bootMsg" class="boot-msg">جاري تجهيز التطبيق...</div>
@@ -34,7 +38,7 @@
   <button id="btnBack" class="icon-btn" aria-label="رجوع">
     <svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
-  <div class="topbar-title" id="topTitle">سَطْر</div>
+  <div class="topbar-title" id="topTitle">ماسح النجوم</div>
   <div class="topbar-actions" id="topActions"></div>
 </header>
 
@@ -408,6 +412,7 @@
 <script src="js/app-edit.js"></script>
 <script src="js/app-export.js"></script>
 <script src="js/app-library.js"></script>
+<script src="js/batch.js"></script>
 <script src="vendor/tesseract.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/fontkit.umd.min.js"></script>

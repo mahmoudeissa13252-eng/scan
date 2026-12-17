@@ -457,7 +457,7 @@
     }
 
     const doc = new Document({
-      creator: 'سَطْر',
+      creator: 'ماسح النجوم',
       styles: {
         default: {
           document: { run: { font: 'Arial', size: 24 } }

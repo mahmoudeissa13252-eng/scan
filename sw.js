@@ -1,5 +1,5 @@
 /* Service Worker: يخزّن كل أصول التطبيق ويشتغل بدون إنترنت */
-const CACHE = 'scanapp-v2-cache';
+const CACHE = 'scanapp-v3-cache';
 
 const SHELL = [
   'index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   'js/app-edit.js',
   'js/app-export.js',
   'js/app-library.js',
+  'js/batch.js',
   'js/imaging-worker.js',
   'icons/icon-192.png',
   'icons/icon-512.png',

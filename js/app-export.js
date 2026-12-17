@@ -141,16 +141,16 @@
 
   async function doMerge() {
     if (state.mergeFiles.length < 2) { toast('اختار ملفين على الأقل'); return; }
-    overlay(true, 'جاري الدمج...');
     try {
-      const blob = await PDFOps.mergeFiles(state.mergeFiles, p => setOverlayProgress(p, 'جاري الدمج ' + Math.round(p * 100) + '%'));
-      App.showResult(resultHost('toolMerge'), blob, 'merged.pdf', 'ملف مدمج');
-      toast('تم الدمج: ' + App.formatBytes(blob.size));
+      const res = window.Batch
+        ? await Batch.mergeFiles(state.mergeFiles, { title: 'جاري دمج ' + state.mergeFiles.length + ' ملف' })
+        : { blob: await PDFOps.mergeFiles(state.mergeFiles), pages: 0, failed: [] };
+      Batch && Batch.finish('تم الدمج', (res.failed.length ? res.failed.length + ' ملف فشل واتخطى. ' : '') + res.pages + ' صفحة');
+      App.showResult(resultHost('toolMerge'), res.blob, 'merged.pdf', 'ملف مدمج');
+      toast('تم الدمج: ' + App.formatBytes(res.blob.size) + ' · ' + res.pages + ' صفحة');
     } catch (e) {
       console.error(e);
       toast('تعذر الدمج: ' + (e.message || ''));
-    } finally {
-      overlay(false);
     }
   }
 

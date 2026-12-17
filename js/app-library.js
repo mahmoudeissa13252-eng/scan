@@ -130,6 +130,15 @@
     selInfo.className = 'lib-selinfo';
     const selCount = () => Object.keys(state.libSelected || {}).length;
     const updateSel = () => { selInfo.textContent = selCount() ? selCount() + ' مختار' : ''; };
+    const selectAll = document.createElement('button');
+    selectAll.className = 'btn-xs';
+    selectAll.textContent = 'تحديد الكل';
+    selectAll.addEventListener('click', () => {
+      const all = filtered.length && filtered.every(d => state.libSelected[d.id]);
+      state.libSelected = {};
+      if (!all) filtered.forEach(d => { state.libSelected[d.id] = true; });
+      renderDocs();
+    });
     const printBtn = document.createElement('button');
     printBtn.className = 'btn-xs primary';
     printBtn.textContent = 'اطبع المختار';
@@ -173,6 +182,7 @@
       renderDocs();
     });
     bar.appendChild(printBtn);
+    bar.appendChild(selectAll);
     bar.appendChild(backupBtn);
     bar.appendChild(importBtn);
     bar.appendChild(lockBtn);
@@ -275,6 +285,8 @@
   }
 
   async function printDocs(ids) {
+    if (window.Batch) return Batch.printDocs(ids);
+    // مسار احتياطي لو ملف الدفعات لم يحمل
     overlay(true, 'جاري تجهيز الطباعة...');
     try {
       const docs = [];

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const CACHE = 'scanapp-v2-cache';
+  const CACHE = 'scanapp-v3-cache';
 
   // كل ملفات التطبيق مع أحجامها التقريبية (لشريط التقدم)
   const ASSETS = [
@@ -27,6 +27,7 @@
     ['js/app-edit.js', 14000],
     ['js/app-export.js', 18000],
     ['js/app-library.js', 23000],
+    ['js/batch.js', 9500],
     ['js/imaging-worker.js', 6500],
     ['vendor/fonts/cairo-arabic.woff2', 30896],
     ['vendor/fonts/cairo-latin.woff2', 33820],
