@@ -133,6 +133,12 @@
         }
       });
       p.ocrText = res.text || '';
+      // نحفظ مواضع الكلمات منسوبة لأبعاد الصورة عشان نبني طبقة نص مخفية وقت التصدير
+      p.ocrWords = (res.words || []).map(w => ({
+        t: w.t,
+        x0: w.x0 / canvas.width, y0: w.y0 / canvas.height,
+        x1: w.x1 / canvas.width, y1: w.y1 / canvas.height
+      }));
       $('ocrText').value = p.ocrText;
       $('ocrBar').style.width = '100%';
       $('ocrProgressText').textContent = p.ocrText ? 'تم استخراج النص (' + p.ocrText.split(/\s+/).filter(Boolean).length + ' كلمة)' : 'مفيش نص واضح في الصفحة';

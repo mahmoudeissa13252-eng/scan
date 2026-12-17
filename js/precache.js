@@ -2,13 +2,14 @@
 (function () {
   'use strict';
 
-  const CACHE = 'scanapp-v1-cache';
+  const CACHE = 'scanapp-v2-cache';
 
   // كل ملفات التطبيق مع أحجامها التقريبية (لشريط التقدم)
   const ASSETS = [
     ['index.html', 21180],
     ['css/app.css', 20226],
     ['css/desktop.css', 3300],
+    ['css/theme.css', 4900],
     ['manifest.webmanifest', 900],
     ['icons/icon-192.png', 6529],
     ['icons/icon-512.png', 16203],
@@ -36,6 +37,8 @@
     ['vendor/tessdata/ara.traineddata.gz', 1673749],
     ['vendor/tessdata/eng.traineddata.gz', 1976309],
     ['vendor/pdf-lib.min.js', 642548],
+    ['vendor/fontkit.umd.min.js', 758440],
+    ['vendor/fonts/NotoSansArabic-Regular.ttf', 244072],
     ['vendor/pdf.min.js', 320004],
     ['vendor/pdf.worker.min.js', 1087212],
     ['vendor/docx.umd.js', 1073589],

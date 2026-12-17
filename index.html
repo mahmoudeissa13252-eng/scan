@@ -7,13 +7,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="الماسح">
-<title>الماسح | مسح مستندات و PDF</title>
+<meta name="apple-mobile-web-app-title" content="سَطْر">
+<title>سَطْر | مسح مستندات و PDF</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/desktop.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 
@@ -21,7 +23,7 @@
   <div class="boot-logo">
     <img src="icons/icon-192.png" alt="">
   </div>
-  <div class="boot-title">الماسح</div>
+  <div class="boot-title">سَطْر</div>
   <div class="boot-sub">مسح مستندات و PDF، يعمل بالكامل على جهازك</div>
   <div class="boot-bar"><div id="bootBar" class="boot-bar-fill"></div></div>
   <div id="bootMsg" class="boot-msg">جاري تجهيز التطبيق...</div>
@@ -32,7 +34,7 @@
   <button id="btnBack" class="icon-btn" aria-label="رجوع">
     <svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
-  <div class="topbar-title" id="topTitle">الماسح</div>
+  <div class="topbar-title" id="topTitle">سَطْر</div>
   <div class="topbar-actions" id="topActions"></div>
 </header>
 
@@ -43,7 +45,7 @@
     <div class="home-hero">
       <div class="hero-text">
         <div class="hero-title">امسح مستندك</div>
-        <div class="hero-sub">قص تلقائي، فلاتر، OCR عربي وإنجليزي، و PDF جاهز</div>
+        <div class="hero-sub">قص تلقائي، فلاتر، OCR عربي وإنجليزي، و PDF جاهز، ويعمل بدون إنترنت</div>
       </div>
     </div>
 
@@ -246,6 +248,7 @@
         <button class="seg-btn active" data-size="a4">A4</button>
         <button class="seg-btn" data-size="image">حسب الصورة</button>
       </div>
+      <label class="check-row"><input type="checkbox" id="exportSearchable" checked> <span>PDF قابل للبحث (طبقة نص مخفية فوق الصفحة)</span></label>
       <label class="check-row"><input type="checkbox" id="exportOcrPage"> <span>أضف صفحة بالنص المستخرج (OCR)</span></label>
       <div class="hint">لو الصفحات فيها نص مستخرج، هيظهر في PDF كصفحة إضافية، وفي Word كملف نصي منسّق.</div>
     </div>
@@ -406,6 +409,7 @@
 <script src="js/app-library.js"></script>
 <script src="vendor/tesseract.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/docx.umd.js"></script>
 <script src="vendor/fflate.min.js"></script>

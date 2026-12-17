@@ -48,8 +48,38 @@
   async function recognize(canvas, langs, onProgress) {
     progressCb = onProgress || null;
     const w = await getWorker(langs || 'ara+eng');
-    const { data } = await w.recognize(canvas);
-    return { text: (data && data.text ? data.text : '').trim(), confidence: data ? data.confidence : 0 };
+    let data;
+    try {
+      ({ data } = await w.recognize(canvas, {}, { blocks: true }));
+    } catch (e) {
+      ({ data } = await w.recognize(canvas));
+    }
+    return {
+      text: (data && data.text ? data.text : '').trim(),
+      confidence: data ? data.confidence : 0,
+      words: extractWords(data)
+    };
+  }
+
+  // يجمع كلمات الصفحة مع مواضعها لبناء طبقة نص مخفية داخل PDF
+  function extractWords(data) {
+    const out = [];
+    const push = w => {
+      if (!w || !w.text || !w.bbox) return;
+      const t = String(w.text).replace(/[\u0000-\u001f]/g, '').trim();
+      if (!t) return;
+      if (typeof w.confidence === 'number' && w.confidence < 35) return;
+      out.push({ t, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 });
+    };
+    if (Array.isArray(data.words) && data.words.length) {
+      data.words.forEach(push);
+      return out;
+    }
+    const walk = blocks => {
+      (blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => (l.words || []).forEach(push))));
+    };
+    if (Array.isArray(data.blocks)) walk(data.blocks);
+    return out;
   }
 
   async function terminate() {

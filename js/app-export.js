@@ -22,7 +22,12 @@
       const canvas = await App.renderPageCanvas(pages[i], { maxDim });
       const blob = await Imaging.canvasToBlob(canvas, 'image/jpeg', quality);
       const bytes = new Uint8Array(await blob.arrayBuffer());
-      items.push({ jpeg: bytes, w: canvas.width, h: canvas.height, text: pages[i].ocrText || '' });
+      const words = (pages[i].ocrWords || []).map(w => ({
+        t: w.t,
+        x0: w.x0 * canvas.width, y0: w.y0 * canvas.height,
+        x1: w.x1 * canvas.width, y1: w.y1 * canvas.height
+      }));
+      items.push({ jpeg: bytes, w: canvas.width, h: canvas.height, text: pages[i].ocrText || '', words });
     }
     return items;
   }
@@ -46,7 +51,7 @@
 
       if (exportType === 'pdf') {
         setOverlayProgress(0.92, 'جاري بناء PDF...');
-        const pdf = await PDFOps.imagesToPdf(items, { sizeMode: exportSize });
+        const pdf = await PDFOps.imagesToPdf(items, { sizeMode: exportSize, textLayer: $('exportSearchable') ? $('exportSearchable').checked : true });
         const wantText = $('exportOcrPage').checked;
         const allText = items.map(it => it.text).filter(Boolean).join('\n\n');
         if (wantText && allText) await PDFOps.appendTextPages(pdf, allText);
@@ -205,9 +210,13 @@
       const before = state.compressBlob.size;
       const after = blob.size;
       const ratio = before ? Math.round((1 - after / before) * 100) : 0;
+      if (after >= before) {
+        toast('الملف ده مش هيصغر: الأصلي ' + App.formatBytes(before) + ' والناتج ' + App.formatBytes(after) + '. سيب الأصلي أحسن.');
+      } else {
+        toast('تم الضغط، توفير ' + ratio + '%');
+      }
       App.showResult(resultHost('toolCompress'), blob, 'compressed.pdf', 'ملف مضغوط');
-      $('compressInfo').textContent = 'الأصلي ' + App.formatBytes(before) + ' ← بعد الضغط ' + App.formatBytes(after) + (ratio > 0 ? ' (توفير ' + ratio + '%)' : '');
-      toast('تم الضغط');
+      $('compressInfo').textContent = 'الأصلي ' + App.formatBytes(before) + ' ← بعد الضغط ' + App.formatBytes(after) + (ratio > 0 ? ' (توفير ' + ratio + '%)' : ' (مفيش توفير)');
     } catch (e) {
       console.error(e);
       toast('تعذر الضغط: ' + (e.message || ''));

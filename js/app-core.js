@@ -37,7 +37,7 @@
   };
 
   const TITLES = {
-    home: 'الماسح', camera: 'التصوير', crop: 'قص الحواف', editor: 'تعديل الصفحة',
+    home: 'سَطْر', camera: 'التصوير', crop: 'قص الحواف', editor: 'تعديل الصفحة',
     pages: 'الصفحات', export: 'تصدير المستند', tools: 'أدوات PDF', docs: 'ملفاتي'
   };
   const TAB_OF = { home: 'home', camera: 'camera', pages: 'pages', tools: 'tools', docs: 'docs', export: 'pages', editor: 'pages' };

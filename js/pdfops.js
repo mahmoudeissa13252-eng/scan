@@ -27,27 +27,76 @@
     return pdf.embedJpg(bytes);
   }
 
+  // طبقة نص مخفية (PDF قابل للبحث) فوق صورة الصفحة
+  async function embedTextLayer(pdf, page, font, words, imgW, imgH, pageW, pageH, offX, offY, drawW, drawH) {
+    if (!words || !words.length || !font) return;
+    for (const w of words) {
+      const text = String(w.t || '').replace(/[\u0000-\u001f]/g, '').trim();
+      if (!text) continue;
+      const sx = drawW / imgW;
+      const sy = drawH / imgH;
+      const x = offX + w.x0 * sx;
+      const yTop = offY + w.y0 * sy;
+      const yBottom = offY + w.y1 * sy;
+      const h = Math.max(2, yBottom - yTop);
+      const size = Math.max(2, h * 0.92);
+      try {
+        page.drawText(text, {
+          x,
+          y: pageH - yBottom + h * 0.18,
+          size,
+          font,
+          color: lib().rgb(0, 0, 0),
+          opacity: 0
+        });
+      } catch (e) {
+        // بعض الحروف غير المدعومة في الخط: نتخطاها
+      }
+    }
+  }
+
+  async function loadArabicFont(pdf) {
+    if (!window.fontkit) return null;
+    try {
+      pdf.registerFontkit(window.fontkit);
+      const res = await fetch(new URL('vendor/fonts/NotoSansArabic-Regular.ttf', location.href).href);
+      const bytes = await res.arrayBuffer();
+      return await pdf.embedFont(bytes, { subset: true });
+    } catch (e) {
+      console.warn('font embed failed', e);
+      return null;
+    }
+  }
+
   // items: [{jpeg: Uint8Array, w, h}]  (w/h = أبعاد الصورة بالبكسل)
   async function imagesToPdf(items, opts) {
     const { PDFDocument } = lib();
     const pdf = await PDFDocument.create();
     const sizeMode = (opts && opts.sizeMode) || 'a4';
+    const wantText = !!(opts && opts.textLayer);
+    const font = wantText ? await loadArabicFont(pdf) : null;
     for (const it of items) {
       const img = await embedImage(pdf, it.jpeg);
-      let pw, ph;
+      let pw, ph, dx, dy, dw, dh;
       if (sizeMode === 'image') {
         pw = it.w * 0.75;
         ph = it.h * 0.75;
+        dx = 0; dy = 0; dw = pw; dh = ph;
         const page = pdf.addPage([pw, ph]);
         page.drawImage(img, { x: 0, y: 0, width: pw, height: ph });
+        if (font && it.words) await embedTextLayer(pdf, page, font, it.words, it.w, it.h, pw, ph, dx, dy, dw, dh);
       } else {
         const portrait = it.h >= it.w;
         pw = portrait ? A4[0] : A4[1];
         ph = portrait ? A4[1] : A4[0];
         const page = pdf.addPage([pw, ph]);
         const scale = Math.min(pw / it.w, ph / it.h);
-        const dw = it.w * scale, dh = it.h * scale;
-        page.drawImage(img, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+        dw = it.w * scale;
+        dh = it.h * scale;
+        dx = (pw - dw) / 2;
+        dy = (ph - dh) / 2;
+        page.drawImage(img, { x: dx, y: dy, width: dw, height: dh });
+        if (font && it.words) await embedTextLayer(pdf, page, font, it.words, it.w, it.h, pw, ph, dx, dy, dw, dh);
       }
     }
     return pdf;
@@ -358,7 +407,7 @@
     }
 
     const doc = new Document({
-      creator: 'الماسح',
+      creator: 'سَطْر',
       styles: {
         default: {
           document: { run: { font: 'Arial', size: 24 } }
