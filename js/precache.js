@@ -18,6 +18,7 @@
     ['icons/favicon-32.png', 1345],
     ['js/precache.js', 4000],
     ['js/db.js', 4000],
+    ['js/vault.js', 7800],
     ['js/imaging.js', 14000],
     ['js/ocr.js', 6000],
     ['js/pdfops.js', 20000],

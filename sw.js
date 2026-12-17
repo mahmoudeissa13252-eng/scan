@@ -9,6 +9,7 @@ const SHELL = [
   'manifest.webmanifest',
   'js/precache.js',
   'js/db.js',
+  'js/vault.js',
   'js/imaging.js',
   'js/ocr.js',
   'js/pdfops.js',

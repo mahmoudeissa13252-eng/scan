@@ -181,7 +181,8 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       try {
-        await DB.saveDoc(state.doc);
+        const sealed = window.VaultLock ? await VaultLock.sealDoc(state.doc) : state.doc;
+        await DB.saveDoc(sealed);
         await DB.setMeta('lastDocId', state.doc.id);
       } catch (e) {
         console.warn('save failed', e);
@@ -190,9 +191,15 @@
   }
 
   async function loadDoc(id) {
-    const doc = await DB.getDoc(id);
-    if (!doc) return false;
-    state.doc = doc;
+    const raw = await DB.getDoc(id);
+    if (!raw) return false;
+    try {
+      state.doc = window.VaultLock ? await VaultLock.openDoc(raw) : raw;
+    } catch (e) {
+      state.doc = raw.locked ? null : raw;
+      if (raw.locked) toast('المكتبة مقفولة، افتحها بكلمة السر الأول');
+      return false;
+    }
     state.pageIndex = 0;
     return true;
   }
@@ -364,12 +371,26 @@
       els.bootOffline.classList.remove('hidden');
     }
 
-    // فتح آخر مستند
+    // فتح آخر مستند (بعد فتح القفل لو مفعّل)
     try {
+      if (window.VaultLock) {
+        const st = await VaultLock.status();
+        if (st.enabled && !st.unlocked) {
+          const res = await VaultLock.askPassphrase('unlock');
+          if (!res.ok) {
+            const dot = $('offlineDot');
+            if (dot) { dot.className = 'dot bad'; }
+            const t = $('offlineText');
+            if (t) t.textContent = 'المكتبة مقفولة، افتحها من «ملفاتي» بكلمة السر';
+          }
+        }
+      }
       const lastId = await DB.getMeta('lastDocId');
       if (lastId) {
-        const doc = await DB.getDoc(lastId);
-        if (doc && doc.pages && doc.pages.length) state.doc = doc;
+        const raw = await DB.getDoc(lastId);
+        if (raw && raw.pages && raw.pages.length) {
+          state.doc = raw.locked ? null : raw;
+        }
       }
     } catch (e) { /* تجاهل */ }
 

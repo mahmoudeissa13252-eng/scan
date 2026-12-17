@@ -26,6 +26,17 @@
     if (!host) return;
     const folders = await getFolders();
     const docs = (await DB.allDocs()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    // فك نصوص OCR فقط (بدون الصور) عشان البحث يشتغل، ولو المكتبة مقفولة يفشل بهدوء
+    if (window.VaultLock) {
+      for (const d of docs) {
+        if (!d.locked) continue;
+        for (const p of d.pages || []) {
+          if (p.encOcr && !p.ocrText) {
+            try { p.ocrText = await VaultLock.decryptText(p.encOcr); } catch (e) { /* مقفولة */ }
+          }
+        }
+      }
+    }
 
     const q = (state.libQuery || '').trim().toLowerCase();
     const activeFolder = state.libFolder || 'الكل';
@@ -105,9 +116,30 @@
       inp.onchange = () => { if (inp.files[0]) importBackup(inp.files[0]); };
       inp.click();
     });
+    const lockBtn = document.createElement('button');
+    lockBtn.className = 'btn-xs';
+    lockBtn.textContent = 'قفل المكتبة';
+    lockBtn.addEventListener('click', async () => {
+      if (!window.VaultLock) return;
+      const st = await VaultLock.status();
+      if (st.enabled) { toast('قفل المكتبة مفعّل. المستندات متشفّرة على الجهاز.'); return; }
+      const r = await VaultLock.askPassphrase('setup');
+      if (!r.ok) return;
+      // نعيد تشفير كل المستندات الموجودة
+      const all = await DB.allDocs();
+      let n = 0;
+      for (const d of all) {
+        if (d.locked) continue;
+        await DB.saveDoc(await VaultLock.sealDoc(d));
+        n++;
+      }
+      toast('اتقفلت المكتبة وتشفّر ' + n + ' مستند');
+      renderDocs();
+    });
     bar.appendChild(printBtn);
     bar.appendChild(backupBtn);
     bar.appendChild(importBtn);
+    bar.appendChild(lockBtn);
     bar.appendChild(selInfo);
     host.appendChild(bar);
 
